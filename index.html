@@ -1,0 +1,412 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QATestPro | QA Management</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js" defer></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">Q</div>
+            <div>
+                <h2>QATestPro</h2>
+                <small>QUALITY MANAGEMENT</small>
+            </div>
+        </div>
+
+        <div class="menu-title">WORKSPACE</div>
+
+        <nav>
+            <a href="#overview" class="nav-link active" data-page="overview">▦ Overview</a>
+            <a href="#tests" class="nav-link" data-page="tests">☑ Test Cases</a>
+            <a href="#defects" class="nav-link" data-page="defects">◈ Defect Tracking</a>
+            <a href="#reports" class="nav-link" data-page="reports">▥ QA Reports</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-card">
+                <h4>Quality starts with clarity.</h4>
+                <p>Track every test, identify defects and improve software quality.</p>
+            </div>
+
+            <div class="profile">
+                <div class="avatar">DM</div>
+                <div>
+                    <strong>QA Workspace</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span>Workspace / </span>
+                <strong id="currentPage">Overview</strong>
+            </div>
+
+            <div class="top-right">
+                <span class="saved-status">● Saved locally</span>
+                <button id="exportBtn" class="icon-btn" title="Export backup">↓</button>
+                <div class="avatar">DM</div>
+            </div>
+        </header>
+
+
+        <!-- OVERVIEW PAGE -->
+        <section id="overview" class="page active">
+
+            <div class="page-heading">
+                <div>
+                    <small class="eyebrow">QUALITY ASSURANCE DASHBOARD</small>
+                    <h1>QA Dashboard</h1>
+                    <p>Monitor testing activities and software quality.</p>
+                </div>
+
+                <button class="primary-btn" onclick="openDefectModal()">
+                    + Log Defect
+                </button>
+            </div>
+
+            <div class="filter-row">
+                <select id="projectFilter">
+                    <option value="all">All Projects</option>
+                </select>
+            </div>
+
+            <!-- METRICS -->
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-label">Total Test Cases</div>
+                    <div class="stat-icon purple">☑</div>
+                    <h2 id="totalTests">0</h2>
+                    <p>Across all projects</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Passed Tests</div>
+                    <div class="stat-icon green">✓</div>
+                    <h2 id="passedTests">0</h2>
+                    <p id="passRate">0% pass rate</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Failed Tests</div>
+                    <div class="stat-icon red">!</div>
+                    <h2 id="failedTests">0</h2>
+                    <p>Require investigation</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Open Defects</div>
+                    <div class="stat-icon orange">◈</div>
+                    <h2 id="openDefects">0</h2>
+                    <p>Awaiting resolution</p>
+                </div>
+
+            </div>
+
+
+            <!-- CHARTS -->
+            <div class="charts-grid">
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Defect Trends</h3>
+                            <p>Reported and resolved defects</p>
+                        </div>
+
+                        <select id="trendRange">
+                            <option value="7">7 Days</option>
+                            <option value="30" selected>30 Days</option>
+                        </select>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h3>Defect Severity</h3>
+                            <p>Defect distribution</p>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <canvas id="severityChart"></canvas>
+                    </div>
+
+                    <div class="severity-list">
+                        <span>🔴 Critical: <b id="criticalCount">0</b></span>
+                        <span>🟠 Major: <b id="majorCount">0</b></span>
+                        <span>🟣 Minor: <b id="minorCount">0</b></span>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- RECENT DEFECTS -->
+            <div class="panel table-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Defects</h3>
+                        <p>Latest reported issues</p>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>DEFECT ID</th>
+                                <th>TITLE</th>
+                                <th>PROJECT</th>
+                                <th>SEVERITY</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentDefects"></tbody>
+                    </table>
+                </div>
+            </div>
+
+
+            <!-- PRODUCTIVITY -->
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Tester Productivity</h3>
+                        <p>Test execution by team member</p>
+                    </div>
+                </div>
+
+                <div id="productivity"></div>
+            </div>
+
+        </section>
+
+
+
+        <!-- TEST CASE PAGE -->
+        <section id="tests" class="page">
+
+            <div class="page-heading">
+                <div>
+                    <small class="eyebrow">TEST MANAGEMENT</small>
+                    <h1>Test Cases</h1>
+                    <p>Create, execute and monitor test cases.</p>
+                </div>
+
+                <button class="primary-btn" onclick="openTestModal()">
+                    + Add Test Case
+                </button>
+            </div>
+
+            <div class="panel table-panel">
+
+                <div class="table-toolbar">
+                    <input type="text" id="testSearch" placeholder="Search test cases...">
+
+                    <select id="testStatusFilter">
+                        <option value="all">All Statuses</option>
+                        <option>Passed</option>
+                        <option>Failed</option>
+                        <option>Not Run</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>TEST ID</th>
+                                <th>TEST CASE</th>
+                                <th>PROJECT</th>
+                                <th>ASSIGNED TO</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="testTable"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- DEFECT PAGE -->
+        <section id="defects" class="page">
+
+            <div class="page-heading">
+                <div>
+                    <small class="eyebrow">ISSUE MANAGEMENT</small>
+                    <h1>Defect Tracking</h1>
+                    <p>Manage and monitor software defects.</p>
+                </div>
+
+                <button class="primary-btn" onclick="openDefectModal()">
+                    + Log Defect
+                </button>
+            </div>
+
+            <div class="panel table-panel">
+
+                <div class="table-toolbar">
+                    <input type="text" id="defectSearch" placeholder="Search defects...">
+
+                    <select id="severityFilter">
+                        <option value="all">All Severities</option>
+                        <option>Critical</option>
+                        <option>Major</option>
+                        <option>Minor</option>
+                    </select>
+
+                    <select id="defectStatusFilter">
+                        <option value="all">All Statuses</option>
+                        <option>Open</option>
+                        <option>In Progress</option>
+                        <option>Closed</option>
+                    </select>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>DEFECT ID</th>
+                                <th>TITLE</th>
+                                <th>PROJECT</th>
+                                <th>SEVERITY</th>
+                                <th>ASSIGNED TO</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="defectTable"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- REPORTS PAGE -->
+        <section id="reports" class="page">
+
+            <div class="page-heading">
+                <div>
+                    <small class="eyebrow">ANALYTICS</small>
+                    <h1>QA Reports</h1>
+                    <p>Project-wise testing performance.</p>
+                </div>
+
+                <button class="secondary-btn" onclick="exportReport()">
+                    ↓ Export CSV
+                </button>
+            </div>
+
+            <div class="panel table-panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>PROJECT</th>
+                                <th>TOTAL TESTS</th>
+                                <th>PASSED</th>
+                                <th>FAILED</th>
+                                <th>PASS RATE</th>
+                                <th>OPEN DEFECTS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="reportTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Project Test Performance</h3>
+                <div class="chart-container">
+                    <canvas id="projectChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+
+        <footer>
+            QATestPro © 2026 | Software Quality Management Platform
+        </footer>
+
+    </main>
+
+</div>
+
+
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+
+    <div class="modal-box">
+
+        <div class="modal-heading">
+            <h2 id="modalTitle">Add Item</h2>
+            <button onclick="closeModal()" class="close-btn">×</button>
+        </div>
+
+        <form id="itemForm">
+
+            <div id="formFields"></div>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-btn" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="primary-btn">Save</button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<div id="toast" class="toast"></div>
+
+</body>
+</html>
